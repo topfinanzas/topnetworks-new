@@ -9,9 +9,9 @@ const splineSans = Spline_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Top Networks — Building The Future of Digital Marketing",
+  title: "Top Networks — AI video technology for Latin America",
   description:
-    "Top Networks is a Performance Publishing company monetizing advertising arbitrage models in the US and LatAm, connecting high-intent customers to relevant advertisers.",
+    "Our TOP Genius AI turns articles, product pages and series into vertical and short-form video in Spanish and Portuguese for publishers and producers across Latin America.",
 };
 
 export default function RootLayout({
