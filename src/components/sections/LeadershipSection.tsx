@@ -20,15 +20,6 @@ const team = [
     linkedin: "https://www.linkedin.com/in/monohoyos/",
   },
   {
-    name: "Francis Lock",
-    role: "Co-founder & Growth Strategist",
-    image: "francis-lock.webp",
-    experience:
-      "15+ years entrepreneur. Expert in digital media and advertising sales strategy with a deep focus on buy-side performance.",
-    focus: "Applied AI, buy-side performance networks, and model analytics.",
-    linkedin: "https://www.linkedin.com/in/francislock/",
-  },
-  {
     name: "Camilo Gomez",
     role: "Co-founder, Partnerships & AdTech Compliance",
     image: "camilo-gomez.webp",
@@ -85,13 +76,13 @@ export default function LeadershipSection() {
           </span>
         </motion.h2>
 
-        {/* Four profile cards — staggered photo reveal */}
+        {/* Three profile cards — staggered photo reveal */}
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="mb-20 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+          className="mb-20 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
         >
           {team.map((member, index) => (
             <motion.div key={index} variants={photoVariants}>

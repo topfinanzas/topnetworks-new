@@ -37,14 +37,6 @@ const products = [
     accent: "border-l-[#97E087]",
     url: "https://budgetbeepro.com/",
   },
-  {
-    name: "KardTrust",
-    market: "",
-    logo: "kardtrust-logo-full-color.webp",
-    category: "Personal Finance",
-    accent: "border-l-[#97E087]",
-    url: "https://kardtrust.com/",
-  },
 ];
 
 export default function ProductLogosSection() {
@@ -71,8 +63,8 @@ export default function ProductLogosSection() {
           <span className="text-[#1C5AD8] italic">Product Portfolio</span>
         </motion.h2>
 
-        {/* Five-column layout on desktop, responsive on smaller screens */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        {/* Four-column layout on desktop, responsive on smaller screens */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product, index) => (
             <motion.div key={index} variants={itemVariants}>
               <a
