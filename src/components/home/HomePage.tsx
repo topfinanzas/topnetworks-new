@@ -1,46 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import emailjs from "@emailjs/browser";
-import { COPY, HTML_LANG, LANGS, type HomeCopy, type Lang } from "@/content/home-i18n";
+import { COPY, type HomeCopy, type Lang } from "@/content/home-i18n";
+import { Nav, PRIVACY_PATH, SiteFooter, TERMS_PATH, langHash, useLang } from "./Chrome";
 import Parallax, { useLayerDrift } from "./Parallax";
 import s from "./home.module.css";
-
-/* ------------------------------------------------------------------ */
-/*  Language: EN by default, #es / #pt in the URL switch it            */
-/* ------------------------------------------------------------------ */
-
-function isLang(value: string): value is Lang {
-  return (LANGS as readonly string[]).includes(value);
-}
-
-function useLang(): [Lang, (next: Lang) => void] {
-  const [lang, setLangState] = useState<Lang>("en");
-
-  useEffect(() => {
-    const fromHash = (): void => {
-      const h = window.location.hash.replace("#", "");
-      if (isLang(h)) setLangState(h);
-    };
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
-
-  // The <title> is rendered by <HomePage> (React 19 hoists it into <head>),
-  // so it follows the language; only <html lang> is set here.
-  useEffect(() => {
-    document.documentElement.lang = HTML_LANG[lang];
-  }, [lang]);
-
-  const setLang = useCallback((next: Lang): void => {
-    setLangState(next);
-    window.history.replaceState(null, "", `#${next}`);
-  }, []);
-
-  return [lang, setLang];
-}
 
 /** Depth for the i-th item of a grid row: neighbours arrive slightly out of step. */
 function rowDepth(i: number, perRow: number): number {
@@ -58,7 +24,7 @@ export default function HomePage() {
   return (
     <div className={s.page}>
       <title>{t.metaTitle}</title>
-      <Nav t={t} lang={lang} setLang={setLang} />
+      <Nav t={t} lang={lang} setLang={setLang} variant="home" />
       <main>
         <Hero t={t} />
         <Stats t={t} />
@@ -70,15 +36,9 @@ export default function HomePage() {
         <Quality t={t} />
         <About t={t} />
         <Faq t={t} />
-        <Contact t={t} />
+        <Contact t={t} lang={lang} />
       </main>
-      <footer className={s.footer}>
-        <div className={s.wrap}>
-          <span>{t.ft1}</span>
-          <span>{t.ft2}</span>
-          <span>{t.ft3}</span>
-        </div>
-      </footer>
+      <SiteFooter t={t} lang={lang} />
     </div>
   );
 }
@@ -87,56 +47,12 @@ interface SectionProps {
   t: HomeCopy;
 }
 
-/* ---------- Nav ---------- */
-
-function Nav({ t, lang, setLang }: SectionProps & { lang: Lang; setLang: (l: Lang) => void }) {
-  const onLang = (l: Lang) => (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    setLang(l);
-  };
-  return (
-    <nav className={s.nav}>
-      <div className={s.wrap}>
-        <a className={s.logo} href="#top">
-          <i aria-hidden="true" />
-          Top Networks
-        </a>
-        <div className={s.links}>
-          <a href="#solutions">{t.n1}</a>
-          <a href="#pilot">{t.n7}</a>
-          <a href="#technology">{t.n2}</a>
-          <a href="#how">{t.n3}</a>
-          <a href="#region">{t.n4}</a>
-          <a href="#quality">{t.n5}</a>
-          <a href="#faq">{t.n6}</a>
-        </div>
-        <div className={s.right}>
-          <div className={s.lang} role="group" aria-label={t.langLabel}>
-            {LANGS.map((l) => (
-              <a key={l} href={`#${l}`} aria-current={l === lang} onClick={onLang(l)}>
-                {l.toUpperCase()}
-              </a>
-            ))}
-          </div>
-          <a className={`${s.btn} ${s.btnV} ${s.navCta}`} href="#contact">
-            {t.cta1}
-          </a>
-        </div>
-      </div>
-    </nav>
-  );
-}
-
 /* ---------- Hero: copy and three phones drift at different speeds ---------- */
 
-const heroIntro = {
-  hidden: { opacity: 0, y: 22 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-};
+/** Entry animation runs in CSS (see .intro), so the hero is visible before JS hydrates. */
+function introStyle(i: number): CSSProperties {
+  return { "--i": i } as CSSProperties;
+}
 
 function Hero({ t }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
@@ -149,34 +65,32 @@ function Hero({ t }: SectionProps) {
   const p2Y = useLayerDrift(scrollYProgress, -130);
   const p3Y = useLayerDrift(scrollYProgress, -90);
 
-  const intro = reduce ? undefined : "hidden";
-
   return (
     <header className={s.hero} id="top" ref={ref}>
       <div className={s.wrap}>
         <motion.div style={{ y: copyY, opacity: copyOpacity }}>
-          <motion.span className={s.kicker} variants={heroIntro} initial={intro} animate="show" custom={0}>
+          <span className={`${s.kicker} ${s.intro}`} style={introStyle(0)}>
             {t.kick}
-          </motion.span>
-          <motion.h1 variants={heroIntro} initial={intro} animate="show" custom={1}>
+          </span>
+          <h1 className={s.intro} style={introStyle(1)}>
             {t.h1}
-          </motion.h1>
-          <motion.p className={s.lead} variants={heroIntro} initial={intro} animate="show" custom={2}>
+          </h1>
+          <p className={`${s.lead} ${s.intro}`} style={introStyle(2)}>
             {t.lead}
-          </motion.p>
-          <motion.div className={s.ctas} variants={heroIntro} initial={intro} animate="show" custom={3}>
+          </p>
+          <div className={`${s.ctas} ${s.intro}`} style={introStyle(3)}>
             <a className={`${s.btn} ${s.btnV}`} href="#contact">
               {t.cta1}
             </a>
             <a className={`${s.btn} ${s.btnO}`} href="#solutions">
               {t.cta2}
             </a>
-          </motion.div>
+          </div>
         </motion.div>
 
         <div className={s.phones} role="img" aria-label={t.phonesLabel}>
           <motion.div className={`${s.slot} ${s.slot1}`} style={{ y: p1Y }}>
-            <motion.div variants={heroIntro} initial={intro} animate="show" custom={3}>
+            <div className={s.intro} style={introStyle(3)}>
               <div className={`${s.phone} ${s.tiltL}`}>
                 <div className={`${s.scr} ${s.s1}`}>
                   <span className={s.tag}>{t.ph1a}</span>
@@ -185,10 +99,10 @@ function Hero({ t }: SectionProps) {
                   <div className={s.unlock}>{t.ph1d}</div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
           <motion.div className={`${s.slot} ${s.slot2}`} style={{ y: p2Y }}>
-            <motion.div variants={heroIntro} initial={intro} animate="show" custom={2}>
+            <div className={s.intro} style={introStyle(2)}>
               <div className={`${s.phone} ${s.float}`}>
                 <div className={`${s.scr} ${s.s2}`}>
                   <span className={`${s.tag} ${s.tagY}`}>{t.ph2a}</span>
@@ -202,10 +116,10 @@ function Hero({ t }: SectionProps) {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
           <motion.div className={`${s.slot} ${s.slot3}`} style={{ y: p3Y }}>
-            <motion.div variants={heroIntro} initial={intro} animate="show" custom={4}>
+            <div className={s.intro} style={introStyle(4)}>
               <div className={`${s.phone} ${s.tiltR}`}>
                 <div className={`${s.scr} ${s.s3}`}>
                   <span className={s.tag}>{t.ph3a}</span>
@@ -217,7 +131,7 @@ function Hero({ t }: SectionProps) {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
@@ -636,7 +550,7 @@ const EMAILJS_PUBLIC_KEY = (process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "").tr
 
 type SendState = "idle" | "sending" | "ok" | "error";
 
-function Contact({ t }: SectionProps) {
+function Contact({ t, lang }: SectionProps & { lang: Lang }) {
   const [state, setState] = useState<SendState>("idle");
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -647,7 +561,14 @@ function Contact({ t }: SectionProps) {
     const email = String(data.get("email") ?? "").trim();
     const site = String(data.get("site") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
-    const body = `Website, app or series: ${site || "—"}\n\n${message || "—"}`;
+    const consentAt = new Date().toISOString();
+    const body = [
+      `Website, app or series: ${site || "—"}`,
+      "",
+      message || "—",
+      "",
+      `Consent: accepted Terms and Conditions and Privacy and Personal Data Processing Policy (${consentAt}, page language: ${lang}).`,
+    ].join("\n");
 
     setState("sending");
     try {
@@ -663,7 +584,14 @@ function Contact({ t }: SectionProps) {
       await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
-        { from_name: name, from_email: email, message: body, to_email: "top.admin@topnetworks.co" },
+        {
+          from_name: name,
+          from_email: email,
+          message: body,
+          to_email: "top.admin@topnetworks.co",
+          consent_at: consentAt,
+          page_lang: lang,
+        },
         { publicKey: EMAILJS_PUBLIC_KEY },
       );
       setState("ok");
@@ -689,6 +617,20 @@ function Contact({ t }: SectionProps) {
             <input required name="email" type="email" autoComplete="email" placeholder={t.fe} aria-label={t.fe} />
             <input name="site" placeholder={t.fs} aria-label={t.fs} />
             <textarea name="message" placeholder={t.fm} aria-label={t.fm} />
+            <label className={s.consent}>
+              <input type="checkbox" name="consent" required />
+              <span>
+                {t.consentPre}
+                <a href={`${TERMS_PATH}${langHash(lang)}`} target="_blank" rel="noopener">
+                  {t.legalTerms}
+                </a>
+                {t.consentMid}
+                <a href={`${PRIVACY_PATH}${langHash(lang)}`} target="_blank" rel="noopener">
+                  {t.legalPrivacyFull}
+                </a>
+                {t.consentPost}
+              </span>
+            </label>
             <button className={s.btn} type="submit" disabled={state === "sending"}>
               {state === "sending" ? t.fsending : t.fb}
             </button>

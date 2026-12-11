@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Spline_Sans } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const splineSans = Spline_Sans({
-  variable: "--font-spline-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "700", "800"],
 });
 
 export const metadata: Metadata = {
   description:
-    "Our TOP Genius AI turns articles, product pages and series into vertical and short-form video in Spanish and Portuguese for publishers and producers across Latin America.",
+    "Nuestra IA TOP Genius convierte artículos, páginas de producto y series en video vertical y de formato corto, en español y portugués, para editores y productoras de toda Latinoamérica.",
 };
 
 export default function RootLayout({
@@ -19,9 +19,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="es">
       <body
-        className={`${splineSans.variable} ${splineSans.className} antialiased`}
+        className={`${archivo.variable} antialiased`}
       >
         {children}
       </body>

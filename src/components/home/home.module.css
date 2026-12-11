@@ -811,3 +811,114 @@
     }
   }
 }
+
+/* ---------- Consent, footer extras ---------- */
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0 !important;
+  margin: 1px 0 0;
+  padding: 0 !important;
+  accent-color: #15111a;
+  cursor: pointer;
+}
+.consent a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gcsp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gcsp img {
+  width: 22px;
+  height: auto;
+}
+.legalLinks {
+  display: inline-flex;
+  gap: 8px;
+}
+.legalLinks a {
+  text-decoration: none;
+}
+.legalLinks a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ---------- Legal pages ---------- */
+.legalMain {
+  padding: clamp(40px, 6vw, 80px) 0 clamp(56px, 8vw, 104px);
+}
+.legalMain .wrap {
+  max-width: 860px;
+}
+.legalBack {
+  display: inline-block;
+  font-size: 14px;
+  color: var(--mute);
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+.legalBack:hover {
+  color: var(--text);
+}
+.legalUpdated {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 14px !important;
+}
+.legalIntro {
+  margin: 28px 0 8px !important;
+  font-size: clamp(17px, 1.4vw, 19px);
+}
+.legalSection {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 28px;
+}
+.legalSection h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  margin-bottom: 14px;
+}
+.legalSection p {
+  color: var(--mute);
+  margin-top: 12px;
+}
+.legalSection ul {
+  color: var(--mute);
+  padding-left: 22px;
+  margin-top: 12px;
+}
+.legalSection li {
+  margin-bottom: 8px;
+}
+
+/* Hero entry: pure CSS so it does not wait for hydration. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: introUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  @keyframes introUp {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
