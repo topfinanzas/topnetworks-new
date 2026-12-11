@@ -22,8 +22,14 @@ function rateLimited(ip: string): boolean {
   return recent.length > MAX_PER_WINDOW;
 }
 
+/**
+ * Apache (mod_proxy) appends the address it saw to X-Forwarded-For, so the LAST
+ * entry is the real client. Earlier entries are whatever the visitor sent and can
+ * be forged to dodge the rate limit.
+ */
 function clientIp(req: NextRequest): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const chain = req.headers.get("x-forwarded-for")?.split(",") ?? [];
+  return chain.at(-1)?.trim() || "unknown";
 }
 
 function field(body: Record<string, unknown>, key: keyof typeof LIMITS): string {
@@ -31,10 +37,24 @@ function field(body: Record<string, unknown>, key: keyof typeof LIMITS): string 
   return typeof value === "string" ? value.trim().slice(0, LIMITS[key]) : "";
 }
 
+const MAX_BODY_BYTES = 20_000;
+const ALLOWED_ORIGINS = new Set(["https://www.topnetworks.co", "https://topnetworks.co"]);
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  // Browsers always send Origin on cross-site POSTs; only the site itself may post.
+  const origin = req.headers.get("origin");
+  if (origin && !ALLOWED_ORIGINS.has(origin) && process.env.NODE_ENV === "production") {
+    return NextResponse.json({ ok: false, error: "forbidden_origin" }, { status: 403 });
+  }
+
+  const raw = await req.text();
+  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    body = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
