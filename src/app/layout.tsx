@@ -9,7 +9,6 @@ const splineSans = Spline_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Top Networks — AI video technology for Latin America",
   description:
     "Our TOP Genius AI turns articles, product pages and series into vertical and short-form video in Spanish and Portuguese for publishers and producers across Latin America.",
 };

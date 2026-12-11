@@ -28,9 +28,10 @@ function useLang(): [Lang, (next: Lang) => void] {
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
 
+  // The <title> is rendered by <HomePage> (React 19 hoists it into <head>),
+  // so it follows the language; only <html lang> is set here.
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];
-    document.title = COPY[lang].metaTitle;
   }, [lang]);
 
   const setLang = useCallback((next: Lang): void => {
@@ -56,6 +57,7 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
+      <title>{t.metaTitle}</title>
       <Nav t={t} lang={lang} setLang={setLang} />
       <main>
         <Hero t={t} />
