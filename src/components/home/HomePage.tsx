@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { COPY, type HomeCopy, type Lang } from "@/content/home-i18n";
-import { Nav, PRIVACY_PATH, SiteFooter, TERMS_PATH, langHash, useLang } from "./Chrome";
+import { COPY, HTML_LANG, type HomeCopy, type Lang } from "@/content/home-i18n";
+import { Nav, PRIVACY_PATH, SiteFooter, TERMS_PATH, langHash } from "./Chrome";
 import Parallax, { useLayerDrift } from "./Parallax";
 import s from "./home.module.css";
 
@@ -16,18 +16,35 @@ function rowDepth(i: number, perRow: number): number {
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 
-export default function HomePage() {
-  const [lang, setLang] = useLang();
+/** Image paths of the illustrative examples (Unsplash License photos). */
+const IMG = {
+  microdrama: "/images/home/microdrama.jpg",
+  microdramaNext: "/images/home/microdrama-next.jpg",
+  adSerum: "/images/home/ad-serum.jpg",
+  articleRio: "/images/home/article-rio.jpg",
+  articleIpanema: "/images/home/article-ipanema.jpg",
+};
+
+/** The language comes from the route: / (es), /en, /pt. */
+export default function HomePage({ lang }: { lang: Lang }) {
   const t = COPY[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[lang];
+    // Old links used /#en and /#pt: send them to the indexable routes.
+    const h = window.location.hash.slice(1);
+    if (lang === "es" && (h === "en" || h === "pt")) window.location.replace(`/${h}`);
+  }, [lang]);
 
   return (
     <div className={s.page}>
       <title>{t.metaTitle}</title>
-      <Nav t={t} lang={lang} setLang={setLang} variant="home" />
+      <Nav t={t} lang={lang} variant="home" />
       <main>
         <Hero t={t} />
         <Stats t={t} />
         <Solutions t={t} />
+        <Example t={t} />
         <Pilot t={t} />
         <Technology t={t} />
         <HowItWorks t={t} />
@@ -91,11 +108,25 @@ function Hero({ t }: SectionProps) {
           <motion.div className={`${s.slot} ${s.slot1}`} style={{ y: p1Y }}>
             <div className={s.intro} style={introStyle(3)}>
               <div className={`${s.phone} ${s.tiltL}`}>
-                <div className={`${s.scr} ${s.s1}`}>
-                  <span className={s.tag}>{t.ph1a}</span>
-                  <b>{t.ph1b}</b>
-                  <span>{t.ph1c}</span>
-                  <div className={s.unlock}>{t.ph1d}</div>
+                <div className={`${s.scr} ${s.md}`} style={bg(IMG.microdrama, MD_SHADE)}>
+                  <StatusBar />
+                  <div className={s.mdTop}>
+                    <div className={s.eprog}>
+                      <i className={s.on} />
+                      <i className={s.on} />
+                      <i className={s.on} />
+                      <i />
+                    </div>
+                    <span className={s.chip}>{t.ph1a}</span>
+                  </div>
+                  <SideActions />
+                  <div className={s.sheet}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={IMG.microdramaNext} alt="" width={38} height={54} />
+                    <b>{t.ph1b}</b>
+                    <span>{t.ph1c}</span>
+                    <div className={s.unlock}>{t.ph1d}</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -103,15 +134,20 @@ function Hero({ t }: SectionProps) {
           <motion.div className={`${s.slot} ${s.slot2}`} style={{ y: p2Y }}>
             <div className={s.intro} style={introStyle(2)}>
               <div className={`${s.phone} ${s.float}`}>
-                <div className={`${s.scr} ${s.s2}`}>
-                  <span className={`${s.tag} ${s.tagY}`}>{t.ph2a}</span>
-                  <div className={s.figure} />
-                  <b>{t.ph2b}</b>
-                  <span>{t.ph2c}</span>
-                  <div className={s.bar3}>
-                    <span />
-                    <span />
-                    <span />
+                <div className={`${s.scr} ${s.ad}`} style={bg(IMG.adSerum, AD_SHADE)}>
+                  <StatusBar />
+                  <div className={s.adTop}>
+                    <span className={`${s.chip} ${s.chipY}`}>{t.ph2a}</span>
+                    <span className={s.skip}>{t.ph2s}</span>
+                  </div>
+                  <div className={s.adfoot}>
+                    <Brand sub={t.ph2b} />
+                    <div className={s.buy}>{t.ph2c}</div>
+                    <div className={s.bar3}>
+                      <span />
+                      <span />
+                      <span />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -120,21 +156,102 @@ function Hero({ t }: SectionProps) {
           <motion.div className={`${s.slot} ${s.slot3}`} style={{ y: p3Y }}>
             <div className={s.intro} style={introStyle(4)}>
               <div className={`${s.phone} ${s.tiltR}`}>
-                <div className={`${s.scr} ${s.s3}`}>
-                  <span className={s.tag}>{t.ph3a}</span>
-                  <b>{t.ph3b}</b>
-                  <div className={s.lines}>
-                    <i style={{ width: "90%" }} />
-                    <i style={{ width: "70%" }} />
-                    <i style={{ width: "80%" }} />
+                <div className={`${s.scr} ${s.art2}`}>
+                  <StatusBar dark />
+                  <div className={s.site}>
+                    <GuiaViajera />
+                    <span aria-hidden="true">☰</span>
+                  </div>
+                  <div className={s.artBody}>
+                    <span className={s.cat}>{t.ph3c}</span>
+                    <b className={s.ah}>{t.ph3b}</b>
+                    <span className={s.by}>{t.ph3f}</span>
+                    <div className={s.vid}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={IMG.articleRio} alt="" />
+                      <span className={s.gt}>TOP Genius · 0:42</span>
+                      <span className={s.cc}>{t.ph3d}</span>
+                      <div className={s.vb}>
+                        <i />
+                      </div>
+                    </div>
+                    <p className={s.txt}>{t.ph3e}</p>
                   </div>
                 </div>
               </div>
             </div>
           </motion.div>
+          <span className={s.phcap}>{t.phcap}</span>
         </div>
       </div>
     </header>
+  );
+}
+
+/* ---------- Phone screen pieces ---------- */
+
+const MD_SHADE = "linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 100%)";
+const AD_SHADE = "linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 25%,rgba(0,0,0,0) 55%,rgba(0,0,0,.7))";
+
+function bg(url: string, shade?: string, position?: string): CSSProperties {
+  return {
+    backgroundImage: shade ? `${shade},url(${url})` : `url(${url})`,
+    ...(position ? { backgroundPosition: position } : {}),
+  };
+}
+
+function StatusBar({ dark = false }: { dark?: boolean }) {
+  return (
+    <div className={s.sbar} style={dark ? { color: "#15111a" } : undefined} aria-hidden="true">
+      <span>9:41</span>
+      <span>5G ▮</span>
+    </div>
+  );
+}
+
+function SideActions() {
+  return (
+    <div className={s.side} aria-hidden="true">
+      <div>
+        <svg viewBox="0 0 24 24" fill="#fff">
+          <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6C12 6.1 13.6 5 15.6 5 19 5 21.1 8.4 19.6 11.8 17.5 16.4 12 21 12 21z" />
+        </svg>
+        12,4K
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="#fff">
+          <path d="M4 4h16v12H8l-4 4z" />
+        </svg>
+        318
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="#fff">
+          <path d="M14 4l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-5.5 3.5-10 10-11z" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** Fictional advertiser used in the illustrative examples. */
+function Brand({ sub }: { sub?: string }) {
+  return (
+    <div className={s.brand}>
+      <i>A</i>
+      <span>
+        <b>Aurora Skin</b>
+        {sub && <small>{sub}</small>}
+      </span>
+    </div>
+  );
+}
+
+/** Fictional publisher used in the illustrative examples. */
+function GuiaViajera() {
+  return (
+    <b className={s.pub}>
+      Guía<em>Viajera</em>
+    </b>
   );
 }
 
@@ -189,39 +306,36 @@ function SecHead({ title, text, as = "h2" }: { title: string; text: string; as?:
 function Solutions({ t }: SectionProps) {
   const cards = [
     {
-      art: (
-        <div className={`${s.art} ${s.s1}`}>
-          <div className={s.mini} style={{ left: 20 }} />
-          <div className={s.mini} style={{ left: 96, bottom: -34 }} />
-          <div className={s.mini} style={{ left: 172 }} />
-        </div>
-      ),
+      cls: s.c1,
+      art: bg(IMG.microdrama, "linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 60%)", "center 48%"),
+      label: t.c1l,
+      dark: false,
+      play: false,
+      pill: t.pl1,
       h: t.s1h,
       p: t.s1p,
       li: [t.s1a, t.s1b, t.s1c],
       f: t.s1f,
     },
     {
-      art: (
-        <div className={`${s.art} ${s.s2}`}>
-          <div
-            className={s.mini}
-            style={{ left: "50%", transform: "translateX(-50%)", bottom: -10, width: 80, background: "#15111a" }}
-          />
-        </div>
-      ),
+      cls: s.c2,
+      art: bg(IMG.adSerum, undefined, "center 40%"),
+      label: t.c2l,
+      dark: true,
+      play: false,
+      pill: t.pl2,
       h: t.s2h,
       p: t.s2p,
       li: [t.s2a, t.s2b, t.s2c],
       f: t.s2f,
     },
     {
-      art: (
-        <div className={`${s.art} ${s.s3}`}>
-          <div className={s.mini} style={{ left: 24, background: "#fff" }} />
-          <div className={s.mini} style={{ right: 24, left: "auto", background: "#24406e" }} />
-        </div>
-      ),
+      cls: s.c3,
+      art: bg(IMG.articleRio, "linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0) 45%)"),
+      label: t.c3l,
+      dark: false,
+      play: true,
+      pill: t.pl3,
       h: t.s3h,
       p: t.s3p,
       li: [t.s3a, t.s3b, t.s3c],
@@ -235,8 +349,12 @@ function Solutions({ t }: SectionProps) {
         <div className={s.sol}>
           {cards.map((c, i) => (
             <Parallax key={c.h} as="article" depth={rowDepth(i, 3)}>
-              <div className={s.card}>
-                {c.art}
+              <div className={`${s.card} ${c.cls}`}>
+                <div className={s.art} style={c.art} aria-hidden="true">
+                  {c.play && <span className={s.play} />}
+                  <span className={`${s.lab} ${c.dark ? s.labK : ""}`}>{c.label}</span>
+                </div>
+                <span className={s.pill}>{c.pill}</span>
                 <h3>{c.h}</h3>
                 <p>{c.p}</p>
                 <ul>
@@ -254,11 +372,105 @@ function Solutions({ t }: SectionProps) {
   );
 }
 
+/* ---------- Example: the formats on a real-looking publisher page ---------- */
+
+function Example({ t }: SectionProps) {
+  return (
+    <section className={`${s.band} ${s.example}`} id="example">
+      <div className={s.wrap}>
+        <SecHead title={t.xh} text={t.xp} />
+        <Parallax depth={0.8} fadeOut={false}>
+          <figure className={s.laptop} role="img" aria-label={t.xlabel}>
+            <div className={s.lscreen}>
+              <div className={s.bro} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <span>guiaviajera.example/brasil/rio-3-dias</span>
+              </div>
+              <div className={s.pubPage}>
+                <div className={s.pnav}>
+                  <GuiaViajera />
+                  <span>
+                    <span>{t.xn1}</span>
+                    <span>{t.xn2}</span>
+                    <span>{t.xn3}</span>
+                  </span>
+                </div>
+                <div className={s.pgrid}>
+                  <div>
+                    <span className={s.cat}>{t.ph3c}</span>
+                    <h3>{t.ph3b}</h3>
+                    <div className={s.by}>{t.ph3f}</div>
+                    <div className={s.bigvid}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={IMG.articleIpanema} alt="" loading="lazy" />
+                      <span className={s.gt}>{t.xg}</span>
+                      <span className={s.cc}>{t.xcc}</span>
+                      <div className={s.ctrl}>
+                        <span>▶</span>
+                        <span>0:16</span>
+                        <div className={s.tl}>
+                          <i />
+                        </div>
+                        <span>0:42</span>
+                        <span>CC</span>
+                      </div>
+                    </div>
+                    <p className={s.ptxt}>{t.xt}</p>
+                    <p className={s.ptxt}>{t.xt2}</p>
+                  </div>
+                  <div className={s.aside}>
+                    <small>{t.xs1}</small>
+                    <div className={s.vfeed} style={bg(IMG.microdrama, undefined, "center 25%")}>
+                      <b>{t.xv1}</b>
+                      <span>{t.xv2}</span>
+                      <div className={s.nxt}>{t.xv3}</div>
+                    </div>
+                    <div
+                      className={s.vad}
+                      style={bg(IMG.adSerum, "linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0) 40%)", "center 45%")}
+                    >
+                      <span className={`${s.chip} ${s.chipY}`}>{t.xa1}</span>
+                      <div>
+                        <Brand />
+                        <div className={s.buy}>{t.ph2c}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={s.lbase} />
+          </figure>
+        </Parallax>
+        <Legend t={t} order={["video", "micro", "player"]} className={s.exLegend} />
+      </div>
+    </section>
+  );
+}
+
+type Product = "micro" | "player" | "video";
+
+function Legend({ t, order, className }: { t: HomeCopy; order: Product[]; className?: string }) {
+  const label: Record<Product, string> = { micro: t.lg1, player: t.lg2, video: t.lg3 };
+  return (
+    <div className={`${s.legend} ${className ?? ""}`}>
+      {order.map((p) => (
+        <span key={p}>
+          <i className={s[`sw_${p}`]} />
+          {label[p]}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- Pilot ---------- */
 
 function Pilot({ t }: SectionProps) {
   return (
-    <section className={`${s.band} ${s.noTop}`} id="pilot">
+    <section className={s.band} id="pilot">
       <div className={s.wrap}>
         <SecHead title={t.plh} text={t.plp} />
         <div className={s.cols}>
@@ -407,16 +619,22 @@ function HowItWorks({ t }: SectionProps) {
             </div>
             <div className={s.bars} aria-hidden="true">
               {BAR_HEIGHTS.map((h, i) => (
-                <motion.i
+                <motion.span
                   key={i}
                   style={{ height: `${h}%` }}
                   initial={reduce ? false : { scaleY: 0.12 }}
                   whileInView={{ scaleY: 1 }}
                   viewport={{ once: true, amount: 0.6 }}
                   transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                />
+                >
+                  {/* Product mix shifts toward microdramas over the period. */}
+                  <i className={s.sw_micro} style={{ flex: 3 + i * 0.25 }} />
+                  <i className={s.sw_player} style={{ flex: 3 }} />
+                  <i className={s.sw_video} style={{ flex: 4 - i * 0.15 }} />
+                </motion.span>
               ))}
             </div>
+            <Legend t={t} order={["micro", "player", "video"]} className={s.dashLegend} />
           </div>
         </Parallax>
       </div>
@@ -548,6 +766,12 @@ type SendState = "idle" | "sending" | "ok" | "error";
 function Contact({ t, lang }: SectionProps & { lang: Lang }) {
   const [state, setState] = useState<SendState>("idle");
 
+  // Result of a native (no-JS) submit, which the API redirects back with ?contacto=ok|error.
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get("contacto");
+    if (r === "ok" || r === "error") setState(r);
+  }, []);
+
   const onSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -578,7 +802,7 @@ function Contact({ t, lang }: SectionProps & { lang: Lang }) {
     }
   };
 
-  const note = state === "ok" ? t.fok : state === "error" ? t.ferr : "";
+  const note = state === "ok" ? t.fok : state === "error" ? t.ferr : t.fnote;
 
   return (
     <section className={`${s.band} ${s.cta}`} id="contact">
@@ -588,7 +812,8 @@ function Contact({ t, lang }: SectionProps & { lang: Lang }) {
           <p className={s.lead}>{t.cp}</p>
         </Parallax>
         <Parallax depth={1.3} fadeOut={false}>
-          <form className={s.form} onSubmit={onSubmit}>
+          <form className={s.form} method="post" action="/api/contact" onSubmit={onSubmit}>
+            <input type="hidden" name="lang" value={lang} />
             <input required name="name" autoComplete="name" placeholder={t.fn} aria-label={t.fn} />
             <input required name="email" type="email" autoComplete="email" placeholder={t.fe} aria-label={t.fe} />
             <input name="site" placeholder={t.fs} aria-label={t.fs} />
