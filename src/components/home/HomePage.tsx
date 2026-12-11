@@ -2,7 +2,6 @@
 
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import emailjs from "@emailjs/browser";
 import { COPY, type HomeCopy, type Lang } from "@/content/home-i18n";
 import { Nav, PRIVACY_PATH, SiteFooter, TERMS_PATH, langHash, useLang } from "./Chrome";
 import Parallax, { useLayerDrift } from "./Parallax";
@@ -542,11 +541,7 @@ function Faq({ t }: SectionProps) {
   );
 }
 
-/* ---------- Contact: same EmailJS setup as the previous contact form ---------- */
-
-const EMAILJS_SERVICE_ID = (process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "").trim();
-const EMAILJS_TEMPLATE_ID = (process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ?? "").trim();
-const EMAILJS_PUBLIC_KEY = (process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "").trim();
+/* ---------- Contact: delivered server-side by /api/contact ---------- */
 
 type SendState = "idle" | "sending" | "ok" | "error";
 
@@ -557,47 +552,28 @@ function Contact({ t, lang }: SectionProps & { lang: Lang }) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const site = String(data.get("site") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const consentAt = new Date().toISOString();
-    const body = [
-      `Website, app or series: ${site || "—"}`,
-      "",
-      message || "—",
-      "",
-      `Consent: accepted Terms and Conditions and Privacy and Personal Data Processing Policy (${consentAt}, page language: ${lang}).`,
-    ].join("\n");
+    const value = (key: string): string => String(data.get(key) ?? "").trim();
 
     setState("sending");
     try {
-      if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
-        // Same fallback as the previous form: open the visitor's mail client.
-        const subject = encodeURIComponent(`Pilot request from ${name}`);
-        const mailBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${body}`);
-        window.open(`mailto:top.admin@topnetworks.co?subject=${subject}&body=${mailBody}`, "_self");
-        setState("ok");
-        form.reset();
-        return;
-      }
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          from_name: name,
-          from_email: email,
-          message: body,
-          to_email: "top.admin@topnetworks.co",
-          consent_at: consentAt,
-          page_lang: lang,
-        },
-        { publicKey: EMAILJS_PUBLIC_KEY },
-      );
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: value("name"),
+          email: value("email"),
+          site: value("site"),
+          message: value("message"),
+          consent: data.get("consent") === "on",
+          lang,
+          company_url: value("company_url"),
+        }),
+      });
+      if (!res.ok) throw new Error(`contact API responded ${res.status}`);
       setState("ok");
       form.reset();
     } catch (error: unknown) {
-      console.error("Contact form: EmailJS send failed", error);
+      console.error("Contact form: delivery failed", error);
       setState("error");
     }
   };
@@ -617,6 +593,15 @@ function Contact({ t, lang }: SectionProps & { lang: Lang }) {
             <input required name="email" type="email" autoComplete="email" placeholder={t.fe} aria-label={t.fe} />
             <input name="site" placeholder={t.fs} aria-label={t.fs} />
             <textarea name="message" placeholder={t.fm} aria-label={t.fm} />
+            {/* Honeypot for bots: hidden from people and assistive tech. */}
+            <input
+              className={s.hp}
+              type="text"
+              name="company_url"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <label className={s.consent}>
               <input type="checkbox" name="consent" required />
               <span>
