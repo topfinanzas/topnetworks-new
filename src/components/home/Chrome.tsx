@@ -1,27 +1,19 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { HTML_LANG, LANGS, type HomeCopy, type Lang } from "@/content/home-i18n";
+import { DEFAULT_LANG, PRIVACY_PATH, TERMS_PATH, homePath, langHash } from "@/content/routes";
 import s from "./home.module.css";
 
 /* ------------------------------------------------------------------ */
 /*  Language: Spanish by default; #en / #pt in the URL switch it        */
 /* ------------------------------------------------------------------ */
 
-export const DEFAULT_LANG: Lang = "es";
+export { DEFAULT_LANG, PRIVACY_PATH, TERMS_PATH, homePath, langHash };
 
 function isLang(value: string): value is Lang {
   return (LANGS as readonly string[]).includes(value);
 }
-
-/** Hash that selects a language: empty for the default (Spanish). */
-export function langHash(lang: Lang): string {
-  return lang === DEFAULT_LANG ? "" : `#${lang}`;
-}
-
-export const TERMS_PATH = "/terminos-y-condiciones";
-export const PRIVACY_PATH = "/politica-de-privacidad";
 
 export function useLang(): [Lang, (next: Lang) => void] {
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
@@ -57,21 +49,23 @@ export function useLang(): [Lang, (next: Lang) => void] {
 interface NavProps {
   t: HomeCopy;
   lang: Lang;
-  setLang: (l: Lang) => void;
+  /** Legal pages switch language in place (#en / #pt); the home navigates to /en, /pt. */
+  setLang?: (l: Lang) => void;
   /** Section links and CTA only make sense on the home page. */
   variant: "home" | "page";
 }
 
 export function Nav({ t, lang, setLang, variant }: NavProps) {
+  const home = variant === "home";
   const onLang = (l: Lang) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (home || !setLang) return; // real navigation to /, /en, /pt
     e.preventDefault();
     setLang(l);
   };
-  const home = variant === "home";
   return (
     <nav className={s.nav}>
       <div className={s.wrap}>
-        <a className={s.logo} href={home ? "#top" : `/${langHash(lang)}`}>
+        <a className={s.logo} href={home ? "#top" : homePath(lang)}>
           <i aria-hidden="true" />
           Top Networks
         </a>
@@ -89,7 +83,13 @@ export function Nav({ t, lang, setLang, variant }: NavProps) {
         <div className={s.right}>
           <div className={s.lang} role="group" aria-label={t.langLabel}>
             {LANGS.map((l) => (
-              <a key={l} href={langHash(l) || "#"} aria-current={l === lang} onClick={onLang(l)}>
+              <a
+                key={l}
+                href={home ? homePath(l) : langHash(l) || "#"}
+                hrefLang={l}
+                aria-current={l === lang}
+                onClick={onLang(l)}
+              >
                 {l.toUpperCase()}
               </a>
             ))}
@@ -115,10 +115,6 @@ export function SiteFooter({ t, lang }: { t: HomeCopy; lang: Lang }) {
     <footer className={s.footer}>
       <div className={s.wrap}>
         <span>{t.ft1}</span>
-        <span className={s.gcsp}>
-          <Image src="/images/google-cloud-platform-slide-13.webp" alt="" width={22} height={18} />
-          {t.gcsp}
-        </span>
         <span>{t.ft2}</span>
         <span className={s.legalLinks}>
           <a href={`${PRIVACY_PATH}${h}`}>{t.legalPrivacy}</a>

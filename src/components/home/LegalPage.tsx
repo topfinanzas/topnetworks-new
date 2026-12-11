@@ -2,7 +2,7 @@
 
 import { COPY } from "@/content/home-i18n";
 import { PRIVACY, TERMS } from "@/content/legal";
-import { Nav, SiteFooter, langHash, useLang } from "./Chrome";
+import { Nav, SiteFooter, homePath, useLang } from "./Chrome";
 import Parallax from "./Parallax";
 import s from "./home.module.css";
 
@@ -19,7 +19,7 @@ export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
       <Nav t={t} lang={lang} setLang={setLang} variant="page" />
       <main className={s.legalMain}>
         <div className={s.wrap}>
-          <a className={s.legalBack} href={`/${langHash(lang)}`}>
+          <a className={s.legalBack} href={homePath(lang)}>
             ← {t.legalBack}
           </a>
           <h1>{d.title}</h1>

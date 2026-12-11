@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { deliverToInbox, MailDeliveryError } from "@/lib/workspace-mail";
+import { SITE_URL, homePath } from "@/content/routes";
+import type { Lang } from "@/content/home-i18n";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,34 +54,51 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: "payload_too_large" }, { status: 413 });
   }
 
+  // Without JS the browser posts the form natively (urlencoded): answer with a redirect.
+  const isForm = (req.headers.get("content-type") ?? "").includes("application/x-www-form-urlencoded");
   let body: Record<string, unknown>;
-  try {
-    body = JSON.parse(raw) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
+  if (isForm) {
+    const params = new URLSearchParams(raw);
+    body = Object.fromEntries(params);
+    body.consent = params.get("consent") === "on";
+  } else {
+    try {
+      body = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
   }
+  const lang = typeof body.lang === "string" && LANGS.has(body.lang) ? body.lang : "es";
+  const reply = (ok: boolean, error: string, status: number): NextResponse => {
+    if (!isForm) return NextResponse.json(ok ? { ok } : { ok, error }, { status });
+    // Behind Apache the request host is 127.0.0.1:3060, so production redirects use the public URL.
+    const base = process.env.NODE_ENV === "production" ? SITE_URL : req.nextUrl.origin;
+    const target = new URL(homePath(lang as Lang), base);
+    target.searchParams.set("contacto", ok ? "ok" : "error");
+    target.hash = "contact";
+    return NextResponse.redirect(target, 303);
+  };
 
   // Honeypot: real visitors never see or fill this field. Pretend success to bots.
   if (typeof body.company_url === "string" && body.company_url.trim() !== "") {
-    return NextResponse.json({ ok: true });
+    return reply(true, "", 200);
   }
 
   const name = field(body, "name");
   const email = field(body, "email");
   const site = field(body, "site");
   const message = field(body, "message");
-  const lang = typeof body.lang === "string" && LANGS.has(body.lang) ? body.lang : "es";
 
   if (name.length < 2 || !EMAIL_RE.test(email)) {
-    return NextResponse.json({ ok: false, error: "invalid_fields" }, { status: 400 });
+    return reply(false, "invalid_fields", 400);
   }
   if (body.consent !== true) {
-    return NextResponse.json({ ok: false, error: "consent_required" }, { status: 400 });
+    return reply(false, "consent_required", 400);
   }
 
   const ip = clientIp(req);
   if (rateLimited(ip)) {
-    return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+    return reply(false, "rate_limited", 429);
   }
 
   const consentAt = new Date().toISOString();
@@ -106,10 +125,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       replyTo: email,
       replyToName: name,
     });
-    return NextResponse.json({ ok: true });
+    return reply(true, "", 200);
   } catch (error: unknown) {
     const step = error instanceof MailDeliveryError ? error.step : "unknown";
     console.error(`[contact] delivery failed at step=${step}:`, error);
-    return NextResponse.json({ ok: false, error: "delivery_failed" }, { status: 502 });
+    return reply(false, "delivery_failed", 502);
   }
 }
