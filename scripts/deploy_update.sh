@@ -13,22 +13,27 @@ cd "$(dirname "$0")/.."
 
 echo "--- Starting Application Update ---"
 
-echo "[1/6] Checking out deployment branch '$MAIN_BRANCH'..."
+echo "[1/7] Checking out deployment branch '$MAIN_BRANCH'..."
 sudo git checkout "$MAIN_BRANCH"
 
-echo "[2/6] Pulling latest changes from Git repository (origin $MAIN_BRANCH)..."
+echo "[2/7] Pulling latest changes from Git repository (origin $MAIN_BRANCH)..."
 sudo git pull origin "$MAIN_BRANCH"
 
-echo "[3/6] Removing previous build directory (.next)..."
+echo "[3/7] Installing dependencies from the lockfile..."
+# Without this step a dependency bump only lands in package.json/lockfile and
+# the build keeps using the old node_modules.
+sudo env "PATH=$PATH" npm ci --no-audit --no-fund
+
+echo "[4/7] Removing previous build directory (.next)..."
 sudo rm -rf .next
 
-echo "[4/6] Building the application..."
+echo "[5/7] Building the application..."
 sudo env "PATH=$PATH" npm run build
 
-echo "[5/6] Restarting PM2 process '$PM2_APP'..."
+echo "[6/7] Restarting PM2 process '$PM2_APP'..."
 sudo pm2 restart "$PM2_APP"
 
-echo "[6/6] Saving current PM2 process list..."
+echo "[7/7] Saving current PM2 process list..."
 sudo pm2 save
 
 echo "--- Application Update Finished Successfully ---"
