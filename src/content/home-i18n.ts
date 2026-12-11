@@ -155,7 +155,14 @@ const en = {
   ferr: "We couldn't send your message. Please write to top.admin@topnetworks.co.",
   ft1: "© 2026 Top Networks Inc. · Panama",
   ft2: "TOP Genius AI · Made in Latin America",
-  ft3: "Privacy · Terms",
+  gcsp: "Google Cloud Startup Program",
+  legalTerms: "Terms and Conditions",
+  legalPrivacy: "Privacy Policy",
+  legalPrivacyFull: "Privacy and Personal Data Processing Policy",
+  consentPre: "I accept the ",
+  consentMid: " and the ",
+  consentPost: ", and I authorize Top Networks to process my data to contact me about the pilot.",
+  legalBack: "Back to home",
   backToTop: "Back to top",
 };
 
@@ -308,7 +315,14 @@ const es: HomeCopy = {
   ferr: "No pudimos enviar tu mensaje. Escríbenos a top.admin@topnetworks.co.",
   ft1: "© 2026 Top Networks Inc. · Panamá",
   ft2: "IA TOP Genius · Hecho en Latinoamérica",
-  ft3: "Privacidad · Términos",
+  gcsp: "Google Cloud Startup Program",
+  legalTerms: "Términos y condiciones",
+  legalPrivacy: "Política de privacidad",
+  legalPrivacyFull: "Política de privacidad y tratamiento de datos personales",
+  consentPre: "Acepto los ",
+  consentMid: " y la ",
+  consentPost: ", y autorizo a Top Networks a tratar mis datos para contactarme sobre el piloto.",
+  legalBack: "Volver al inicio",
   backToTop: "Volver arriba",
 };
 
@@ -459,7 +473,14 @@ const pt: HomeCopy = {
   ferr: "Não conseguimos enviar sua mensagem. Escreva para top.admin@topnetworks.co.",
   ft1: "© 2026 Top Networks Inc. · Panamá",
   ft2: "IA TOP Genius · Feito na América Latina",
-  ft3: "Privacidade · Termos",
+  gcsp: "Google Cloud Startup Program",
+  legalTerms: "Termos e condições",
+  legalPrivacy: "Política de privacidade",
+  legalPrivacyFull: "Política de privacidade e tratamento de dados pessoais",
+  consentPre: "Aceito os ",
+  consentMid: " e a ",
+  consentPost: ", e autorizo a Top Networks a tratar meus dados para entrar em contato sobre o piloto.",
+  legalBack: "Voltar ao início",
   backToTop: "Voltar ao topo",
 };
 
